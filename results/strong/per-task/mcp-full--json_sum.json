@@ -1,0 +1,65 @@
+{
+  "task": "json_sum",
+  "arm": "mcp-full",
+  "model": "../../_models/qwen3-4b-2507-q4km.gguf",
+  "protocol": "native",
+  "fingerprint": "8bbd98393ec0bbcc938989f8563504280bea6bdc6cc246e1ee953b22bccf2355",
+  "success": true,
+  "turns": 2,
+  "tool_calls": 1,
+  "prompt_tokens": 6154,
+  "completion_tokens": 33,
+  "static_tool_definition_tokens": 2265,
+  "errors": {
+    "connection_retries": 0
+  },
+  "answer": "23",
+  "complete": true,
+  "usage_by_turn": [
+    {
+      "prompt_tokens": 3056,
+      "completion_tokens": 27
+    },
+    {
+      "prompt_tokens": 3098,
+      "completion_tokens": 6
+    }
+  ],
+  "wall_seconds": 5.7063594270002795,
+  "cached_requests": 0,
+  "error_count": 0,
+  "definition_overhead_tokens": 4530,
+  "messages": [
+    {
+      "role": "system",
+      "content": "Complete the file task using the available tools. All paths are relative to the sandbox. Finish with exactly FINAL: <answer>. Do not guess file contents."
+    },
+    {
+      "role": "user",
+      "content": "Sum score across events.json. Finish with FINAL: <answer>."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "json_sum",
+            "arguments": "{\"key\": \"score\", \"path\": \"events.json\"}"
+          },
+          "id": "osQhPcXR0F3DPQTdcRPPC6wjoLMdLO8P"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "osQhPcXR0F3DPQTdcRPPC6wjoLMdLO8P",
+      "content": "23"
+    },
+    {
+      "role": "assistant",
+      "content": "FINAL: 23"
+    }
+  ]
+}

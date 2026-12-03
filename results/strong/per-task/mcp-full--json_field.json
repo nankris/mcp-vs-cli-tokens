@@ -1,0 +1,65 @@
+{
+  "task": "json_field",
+  "arm": "mcp-full",
+  "model": "../../_models/qwen3-4b-2507-q4km.gguf",
+  "protocol": "native",
+  "fingerprint": "8bbd98393ec0bbcc938989f8563504280bea6bdc6cc246e1ee953b22bccf2355",
+  "success": true,
+  "turns": 2,
+  "tool_calls": 1,
+  "prompt_tokens": 6159,
+  "completion_tokens": 36,
+  "static_tool_definition_tokens": 2265,
+  "errors": {
+    "connection_retries": 0
+  },
+  "answer": "9090",
+  "complete": true,
+  "usage_by_turn": [
+    {
+      "prompt_tokens": 3057,
+      "completion_tokens": 28
+    },
+    {
+      "prompt_tokens": 3102,
+      "completion_tokens": 8
+    }
+  ],
+  "wall_seconds": 7.413515313994139,
+  "cached_requests": 0,
+  "error_count": 0,
+  "definition_overhead_tokens": 4530,
+  "messages": [
+    {
+      "role": "system",
+      "content": "Complete the file task using the available tools. All paths are relative to the sandbox. Finish with exactly FINAL: <answer>. Do not guess file contents."
+    },
+    {
+      "role": "user",
+      "content": "Give service.port from config.json. Finish with FINAL: <answer>."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "json_get",
+            "arguments": "{\"path\": \"config.json\", \"field\": \"service.port\"}"
+          },
+          "id": "yWcCuRZ1kMj6mNoz2s2FJGf1tYt1PRWO"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "yWcCuRZ1kMj6mNoz2s2FJGf1tYt1PRWO",
+      "content": "9090"
+    },
+    {
+      "role": "assistant",
+      "content": "FINAL: 9090"
+    }
+  ]
+}

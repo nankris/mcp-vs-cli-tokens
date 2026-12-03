@@ -1,0 +1,14 @@
+task,arm,answer,requests,errors,numeric_tolerant_pass
+compare,cli,unknown,4,disallowed_command=3,False
+csv_sum,mcp-full,45.0,2,,True
+csv_sum,mcp-minimal,error in data processing,3,bad_tool_call=2,False
+empty_count,mcp-full,,8,,False
+find_token,mcp-full,none,2,,False
+json_field,cli,null,2,,False
+newest_event,cli,,8,disallowed_command=8,False
+rename,cli,Unable to complete the task due to restricted operations and,5,disallowed_command=6;bad_tool_call=1,False
+rename,mcp-full,The file draft.txt does not exist.,2,bad_tool_call=5,False
+rename,mcp-minimal,ready for release,2,,False
+top_three,mcp-minimal,"14,11,6",2,,False
+word_count,mcp-minimal,6,2,,False
+write_summary,cli,done,5,disallowed_command=5;bad_tool_call=1,False

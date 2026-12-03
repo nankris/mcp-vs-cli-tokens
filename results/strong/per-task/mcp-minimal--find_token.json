@@ -1,0 +1,111 @@
+{
+  "task": "find_token",
+  "arm": "mcp-minimal",
+  "model": "../../_models/qwen3-4b-2507-q4km.gguf",
+  "protocol": "native",
+  "fingerprint": "8bbd98393ec0bbcc938989f8563504280bea6bdc6cc246e1ee953b22bccf2355",
+  "success": true,
+  "turns": 4,
+  "tool_calls": 3,
+  "prompt_tokens": 4030,
+  "completion_tokens": 102,
+  "static_tool_definition_tokens": 580,
+  "errors": {
+    "connection_retries": 0
+  },
+  "answer": "docs/beta.txt",
+  "complete": true,
+  "usage_by_turn": [
+    {
+      "prompt_tokens": 886,
+      "completion_tokens": 25
+    },
+    {
+      "prompt_tokens": 990,
+      "completion_tokens": 35
+    },
+    {
+      "prompt_tokens": 1038,
+      "completion_tokens": 35
+    },
+    {
+      "prompt_tokens": 1116,
+      "completion_tokens": 7
+    }
+  ],
+  "wall_seconds": 0.0010220140029559843,
+  "cached_requests": 4,
+  "error_count": 0,
+  "definition_overhead_tokens": 2320,
+  "messages": [
+    {
+      "role": "system",
+      "content": "Complete the file task using the available tools. All paths are relative to the sandbox. Finish with exactly FINAL: <answer>. Do not guess file contents."
+    },
+    {
+      "role": "user",
+      "content": "Which file under docs contains NEEDLE-742? Answer its relative path. Finish with FINAL: <answer>."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"path\": \"docs\", \"recursive\": false}",
+            "name": "list_dir"
+          },
+          "id": "oz77KeB5yNSOzjMM3oLgs3X4MrvRp1Nj",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "oz77KeB5yNSOzjMM3oLgs3X4MrvRp1Nj",
+      "content": "[{\"path\": \"docs/alpha.txt\", \"type\": \"file\", \"bytes\": 24}, {\"path\": \"docs/beta.txt\", \"type\": \"file\", \"bytes\": 46}, {\"path\": \"docs/notes.md\", \"type\": \"file\", \"bytes\": 23}]"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"path\": \"docs/alpha.txt\", \"pattern\": \"NEEDLE-742\"}",
+            "name": "search_text"
+          },
+          "id": "FJsTeP9twd0PrXw9N6lrrIGvp3ac8k1w",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "FJsTeP9twd0PrXw9N6lrrIGvp3ac8k1w",
+      "content": "[]"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"path\": \"docs/beta.txt\", \"pattern\": \"NEEDLE-742\"}",
+            "name": "search_text"
+          },
+          "id": "LCE4My4Feng3F75R3yh5n4HlNYCxAnNq",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "LCE4My4Feng3F75R3yh5n4HlNYCxAnNq",
+      "content": "[{\"path\": \"docs/beta.txt\", \"line\": 2, \"text\": \"NEEDLE-742 lives here\"}]"
+    },
+    {
+      "role": "assistant",
+      "content": "FINAL: docs/beta.txt"
+    }
+  ]
+}

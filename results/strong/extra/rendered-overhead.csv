@@ -1,0 +1,4 @@
+arm,tools,prompt_tokens_no_tools,prompt_tokens_with_tools,rendered_overhead_tokens
+mcp-full,26,59,3084,3025
+mcp-minimal,5,59,888,829
+cli,1,59,277,218

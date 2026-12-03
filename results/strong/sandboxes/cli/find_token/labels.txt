@@ -1,0 +1,6 @@
+oak
+pine
+oak
+birch
+pine
+oak

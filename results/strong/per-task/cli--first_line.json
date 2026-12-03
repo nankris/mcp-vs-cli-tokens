@@ -1,0 +1,65 @@
+{
+  "task": "first_line",
+  "arm": "cli",
+  "model": "../../_models/qwen3-4b-2507-q4km.gguf",
+  "protocol": "native",
+  "fingerprint": "8bbd98393ec0bbcc938989f8563504280bea6bdc6cc246e1ee953b22bccf2355",
+  "success": true,
+  "turns": 2,
+  "tool_calls": 1,
+  "prompt_tokens": 595,
+  "completion_tokens": 31,
+  "static_tool_definition_tokens": 125,
+  "errors": {
+    "connection_retries": 0
+  },
+  "answer": "apple",
+  "complete": true,
+  "usage_by_turn": [
+    {
+      "prompt_tokens": 277,
+      "completion_tokens": 27
+    },
+    {
+      "prompt_tokens": 318,
+      "completion_tokens": 4
+    }
+  ],
+  "wall_seconds": 2.8716753350017825,
+  "cached_requests": 0,
+  "error_count": 0,
+  "definition_overhead_tokens": 250,
+  "messages": [
+    {
+      "role": "system",
+      "content": "Complete the file task using the available tools. All paths are relative to the sandbox. Finish with exactly FINAL: <answer>. Do not guess file contents."
+    },
+    {
+      "role": "user",
+      "content": "Give the first line of left.txt. Finish with FINAL: <answer>."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "run",
+            "arguments": "{\"command\": \"cat left.txt | head -n 1\"}"
+          },
+          "id": "C6LSxX2unVhCg7eRR2JFNVFSBkQK53Cc"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "C6LSxX2unVhCg7eRR2JFNVFSBkQK53Cc",
+      "content": "apple\n"
+    },
+    {
+      "role": "assistant",
+      "content": "FINAL: apple"
+    }
+  ]
+}

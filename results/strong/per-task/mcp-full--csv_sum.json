@@ -1,0 +1,65 @@
+{
+  "task": "csv_sum",
+  "arm": "mcp-full",
+  "model": "../../_models/qwen3-4b-2507-q4km.gguf",
+  "protocol": "native",
+  "fingerprint": "8bbd98393ec0bbcc938989f8563504280bea6bdc6cc246e1ee953b22bccf2355",
+  "success": false,
+  "turns": 2,
+  "tool_calls": 1,
+  "prompt_tokens": 6176,
+  "completion_tokens": 49,
+  "static_tool_definition_tokens": 2265,
+  "errors": {
+    "connection_retries": 0
+  },
+  "answer": "45.0",
+  "complete": true,
+  "usage_by_turn": [
+    {
+      "prompt_tokens": 3059,
+      "completion_tokens": 41
+    },
+    {
+      "prompt_tokens": 3117,
+      "completion_tokens": 8
+    }
+  ],
+  "wall_seconds": 36.969480240004486,
+  "cached_requests": 0,
+  "error_count": 0,
+  "definition_overhead_tokens": 4530,
+  "messages": [
+    {
+      "role": "system",
+      "content": "Complete the file task using the available tools. All paths are relative to the sandbox. Finish with exactly FINAL: <answer>. Do not guess file contents."
+    },
+    {
+      "role": "user",
+      "content": "Sum amount in sales.csv for region west. Finish with FINAL: <answer>."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "csv_sum",
+            "arguments": "{\"column\": \"amount\", \"path\": \"sales.csv\", \"filter_column\": \"region\", \"filter_value\": \"west\"}"
+          },
+          "id": "W8x8DqMxiwFnynHSU2lhqa59RtPtoylE"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "W8x8DqMxiwFnynHSU2lhqa59RtPtoylE",
+      "content": "45.0"
+    },
+    {
+      "role": "assistant",
+      "content": "FINAL: 45.0"
+    }
+  ]
+}

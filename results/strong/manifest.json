@@ -1,0 +1,33 @@
+{
+  "model": "../../_models/qwen3-4b-2507-q4km.gguf",
+  "limit": 20,
+  "protocol": "native",
+  "fingerprint": "8bbd98393ec0bbcc938989f8563504280bea6bdc6cc246e1ee953b22bccf2355",
+  "tasks": [
+    "error_count",
+    "find_token",
+    "csv_sum",
+    "top_three",
+    "extension_count",
+    "newest_event",
+    "json_field",
+    "compare",
+    "word_count",
+    "line_number",
+    "rename",
+    "csv_max",
+    "csv_rows",
+    "unique_labels",
+    "label_count",
+    "first_line",
+    "last_line",
+    "json_sum",
+    "write_summary",
+    "empty_count"
+  ],
+  "arms": [
+    "mcp-full",
+    "mcp-minimal",
+    "cli"
+  ]
+}
