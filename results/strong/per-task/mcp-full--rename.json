@@ -1,7 +1,7 @@
 {
   "task": "rename",
   "arm": "mcp-full",
-  "model": "../../_models/qwen3-4b-2507-q4km.gguf",
+  "model": "<local model path>",
   "protocol": "native",
   "fingerprint": "8bbd98393ec0bbcc938989f8563504280bea6bdc6cc246e1ee953b22bccf2355",
   "success": false,
@@ -164,7 +164,7 @@
     {
       "role": "tool",
       "tool_call_id": "MsbUSe5PGAyK0A0OJKBrWlvV06BxwEnN",
-      "content": "ERROR bad_tool_call: [Errno 2] No such file or directory: '/workspace/experiments/mcp-vs-cli-tokens/results/strong/sandboxes/mcp-full/rename/draft.txt'"
+      "content": "ERROR bad_tool_call: [Errno 2] No such file or directory: 'results/strong/sandboxes/mcp-full/rename/draft.txt'"
     },
     {
       "role": "tool",
@@ -174,7 +174,7 @@
     {
       "role": "tool",
       "tool_call_id": "r7xXisWPVTAwTdKVFq7vQoDuyMbRzx70",
-      "content": "ERROR bad_tool_call: [Errno 2] No such file or directory: '/workspace/experiments/mcp-vs-cli-tokens/results/strong/sandboxes/mcp-full/rename/draft.txt'"
+      "content": "ERROR bad_tool_call: [Errno 2] No such file or directory: 'results/strong/sandboxes/mcp-full/rename/draft.txt'"
     },
     {
       "role": "tool",
@@ -189,17 +189,17 @@
     {
       "role": "tool",
       "tool_call_id": "dsnjB8KQLMrxh0aW4njsCU23bvrYjPn2",
-      "content": "ERROR bad_tool_call: [Errno 2] No such file or directory: '/workspace/experiments/mcp-vs-cli-tokens/results/strong/sandboxes/mcp-full/rename/draft.txt'"
+      "content": "ERROR bad_tool_call: [Errno 2] No such file or directory: 'results/strong/sandboxes/mcp-full/rename/draft.txt'"
     },
     {
       "role": "tool",
       "tool_call_id": "Q75VQfBqjUL9ETfloNRyfuhE1cforZJO",
-      "content": "ERROR bad_tool_call: [Errno 2] No such file or directory: '/workspace/experiments/mcp-vs-cli-tokens/results/strong/sandboxes/mcp-full/rename/draft.txt'"
+      "content": "ERROR bad_tool_call: [Errno 2] No such file or directory: 'results/strong/sandboxes/mcp-full/rename/draft.txt'"
     },
     {
       "role": "tool",
       "tool_call_id": "DkKK5NQaoM8fwWDnieKWc68Yjb6wcJ0Y",
-      "content": "ERROR bad_tool_call: [Errno 2] No such file or directory: '/workspace/experiments/mcp-vs-cli-tokens/results/strong/sandboxes/mcp-full/rename/draft.txt'"
+      "content": "ERROR bad_tool_call: [Errno 2] No such file or directory: 'results/strong/sandboxes/mcp-full/rename/draft.txt'"
     },
     {
       "role": "assistant",

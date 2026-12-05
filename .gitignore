@@ -20,3 +20,4 @@ data/*.jpeg
 *.npz
 kernel-metadata.json
 .DS_Store
+runs/matplotlib-cache/

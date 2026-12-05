@@ -1,7 +1,7 @@
 {
   "task": "json_field",
   "arm": "mcp-minimal",
-  "model": "../../_models/qwen3-4b-2507-q4km.gguf",
+  "model": "<local model path>",
   "protocol": "native",
   "fingerprint": "8bbd98393ec0bbcc938989f8563504280bea6bdc6cc246e1ee953b22bccf2355",
   "success": true,

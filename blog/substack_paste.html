@@ -83,11 +83,11 @@
 </li>
 </ul>
 <h2>Reproduce it</h2>
-<p>From the experiments workspace, the full strong-model run is:</p>
-<pre><code class="language-bash">./mcp-vs-cli-tokens/run_all.sh --models strong
+<p>From the repository root, the full strong-model run is:</p>
+<pre><code class="language-bash">./run_all.sh --models strong
 </code></pre>
 <p>For a 2-task smoke check:</p>
-<pre><code class="language-bash">./mcp-vs-cli-tokens/run_all.sh --models strong --limit 2
+<pre><code class="language-bash">./run_all.sh --models strong --limit 2
 </code></pre>
 <p>My conclusion is modest. CLI won on compactness, but it did not win because typed tools were inherently expensive. A small typed interface came close on tokens, used fewer requests, and ran fastest in this setup. The expensive choice was sending 26 schemas to every request.</p>
 <hr /></body></html>

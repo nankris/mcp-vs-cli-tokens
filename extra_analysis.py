@@ -5,7 +5,9 @@ from pathlib import Path
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parent; RES = ROOT/'results/strong'; EX = RES/'extra'; CH = ROOT/'charts/strong'
 ARMS = ['mcp-full', 'mcp-minimal', 'cli']; COL = {'mcp-full': '#d62728', 'mcp-minimal': '#1f77b4', 'cli': '#2ca02c'}
+manifest = json.loads((RES/'manifest.json').read_text())
 R = [json.load(open(f)) for f in glob.glob(str(RES/'per-task/*.json'))]
+R = [r for r in R if r.get('complete') and r.get('fingerprint') == manifest['fingerprint'] and r['task'] in manifest['tasks']]
 ov = {r['arm']: r for r in csv.DictReader(open(EX/'rendered-overhead.csv'))}
 from fixtures import TASKS
 expected = {t[0]: t[2] for t in TASKS}

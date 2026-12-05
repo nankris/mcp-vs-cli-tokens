@@ -123,16 +123,16 @@ Finally, wide confidence intervals matter. Similar observed scores do not prove 
 
 ## Reproduce it
 
-From the experiments workspace, the full strong-model run is:
+From the repository root, the full strong-model run is:
 
 ```bash
-./mcp-vs-cli-tokens/run_all.sh --models strong
+./run_all.sh --models strong
 ```
 
 For a 2-task smoke check:
 
 ```bash
-./mcp-vs-cli-tokens/run_all.sh --models strong --limit 2
+./run_all.sh --models strong --limit 2
 ```
 
 My conclusion is modest. CLI won on compactness, but it did not win because typed tools were inherently expensive. A small typed interface came close on tokens, used fewer requests, and ran fastest in this setup. The expensive choice was sending 26 schemas to every request.

@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-MODELS = {'strong': ('http://127.0.0.1:8082/v1', '../../_models/qwen3-4b-2507-q4km.gguf'), 'cheap': ('http://127.0.0.1:8081/v1', None)}
+MODELS = {'strong': ('http://127.0.0.1:8082/v1', None), 'cheap': ('http://127.0.0.1:8081/v1', None)}
 
 def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
@@ -64,7 +64,7 @@ class Client:
             url = self.base + '/models'
             with urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect()).open(url, timeout=30) as response:
                 models = json.load(response)['data']
-            if len(models) != 1: raise ValueError('Cheap server must expose exactly one model')
+            if len(models) != 1: raise ValueError('Local server must expose exactly one model')
             self.model = models[0]['id']
 
     def chat(self, messages, definitions=None):
@@ -74,4 +74,4 @@ class Client:
         return self.post(self.base + '/chat/completions', body)
 
     def tokenize(self, text):
-        return len(self.post('http://127.0.0.1:8082/tokenize', {'content':text,'add_special':False})['tokens'])
+        return len(self.post(self.base.removesuffix('/v1') + '/tokenize', {'content':text,'add_special':False})['tokens'])

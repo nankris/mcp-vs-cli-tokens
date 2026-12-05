@@ -12,4 +12,4 @@ while (($#)); do
 done
 python3 run.py --limit "$limit" --models "$models"
 python3 analyze.py --models "$models"
-if [ "$models" = strong ]; then python3 measure_overhead.py && python3 extra_analysis.py; fi
+if [ "$models" = strong ] && [ "$limit" = 20 ]; then python3 measure_overhead.py && python3 extra_analysis.py; fi

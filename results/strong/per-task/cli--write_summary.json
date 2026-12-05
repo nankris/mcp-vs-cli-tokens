@@ -1,7 +1,7 @@
 {
   "task": "write_summary",
   "arm": "cli",
-  "model": "../../_models/qwen3-4b-2507-q4km.gguf",
+  "model": "<local model path>",
   "protocol": "native",
   "fingerprint": "8bbd98393ec0bbcc938989f8563504280bea6bdc6cc246e1ee953b22bccf2355",
   "success": false,
@@ -90,7 +90,7 @@
     {
       "role": "tool",
       "tool_call_id": "WpfqVAE5FbpfOQ3YmBsSjcQRaw4XrFNt",
-      "content": "ERROR bad_tool_call: [Errno 2] No such file or directory: '/workspace/experiments/mcp-vs-cli-tokens/results/strong/sandboxes/cli/write_summary/summary.txt'"
+      "content": "ERROR bad_tool_call: [Errno 2] No such file or directory: 'results/strong/sandboxes/cli/write_summary/summary.txt'"
     },
     {
       "role": "tool",
