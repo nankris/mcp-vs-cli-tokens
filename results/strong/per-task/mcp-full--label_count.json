@@ -1,0 +1,65 @@
+{
+  "task": "label_count",
+  "arm": "mcp-full",
+  "model": "<local model path>",
+  "protocol": "native",
+  "fingerprint": "8bbd98393ec0bbcc938989f8563504280bea6bdc6cc246e1ee953b22bccf2355",
+  "success": true,
+  "turns": 2,
+  "tool_calls": 1,
+  "prompt_tokens": 6222,
+  "completion_tokens": 50,
+  "static_tool_definition_tokens": 2265,
+  "errors": {
+    "connection_retries": 0
+  },
+  "answer": "3",
+  "complete": true,
+  "usage_by_turn": [
+    {
+      "prompt_tokens": 3060,
+      "completion_tokens": 28
+    },
+    {
+      "prompt_tokens": 3162,
+      "completion_tokens": 22
+    }
+  ],
+  "wall_seconds": 11.783923657989362,
+  "cached_requests": 0,
+  "error_count": 0,
+  "definition_overhead_tokens": 4530,
+  "messages": [
+    {
+      "role": "system",
+      "content": "Complete the file task using the available tools. All paths are relative to the sandbox. Finish with exactly FINAL: <answer>. Do not guess file contents."
+    },
+    {
+      "role": "user",
+      "content": "Count lines exactly equal to oak in labels.txt. Finish with FINAL: <answer>."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "search_text",
+            "arguments": "{\"path\": \"labels.txt\", \"pattern\": \"oak\"}"
+          },
+          "id": "m3pW0JSzbTREQfOmyfK9QqM4FyAHKadL"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "m3pW0JSzbTREQfOmyfK9QqM4FyAHKadL",
+      "content": "[{\"path\": \"labels.txt\", \"line\": 1, \"text\": \"oak\"}, {\"path\": \"labels.txt\", \"line\": 3, \"text\": \"oak\"}, {\"path\": \"labels.txt\", \"line\": 6, \"text\": \"oak\"}]"
+    },
+    {
+      "role": "assistant",
+      "content": "There are exactly 3 lines in labels.txt that contain the text \"oak\".\n\nFINAL: 3"
+    }
+  ]
+}

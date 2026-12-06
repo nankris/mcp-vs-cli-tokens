@@ -1,0 +1,4 @@
+arm_a,arm_b,paired_n,a_only_success,b_only_success,mcnemar_exact_p,mean_total_token_delta_a_minus_b,bootstrap_low,bootstrap_high
+mcp-full,mcp-minimal,20,2,2,1.0,7027.4,4079.75,10415.4
+mcp-full,cli,20,4,3,1.0,7304.45,4673.05,10526.1
+mcp-minimal,cli,20,4,3,1.0,277.05,-613.45,1046.3

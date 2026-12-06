@@ -1,0 +1,5 @@
+{
+  "protocol": "native",
+  "reason": "native call and tool-result round trip verified",
+  "probe_excluded_from_task_metrics": true
+}

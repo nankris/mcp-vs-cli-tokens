@@ -1,0 +1,3 @@
+ordinary text
+NEEDLE-742 lives here
+last line

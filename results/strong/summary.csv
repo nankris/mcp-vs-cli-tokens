@@ -1,0 +1,4 @@
+arm,n,successes,success_rate,wilson_low,wilson_high,mean_prompt_tokens,mean_completion_tokens,mean_total_tokens,median_total_tokens,tokens_per_successful_task,mean_turns,mean_wall_seconds,static_tool_definition_tokens,mean_definition_overhead_tokens,error_count
+mcp-full,20,16,0.8,0.5839825677481064,0.919342337420202,9166.55,107.15,9273.7,6245.0,11592.125,2.85,27.108533593799073,2265,6455.25,18
+mcp-minimal,20,16,0.8,0.5839825677481064,0.919342337420202,2180.2,66.1,2246.3,1949.5,2807.875,2.25,6.398131857100088,580,1305,2
+cli,20,15,0.75,0.531299122381256,0.8881382985923343,1756.95,212.3,1969.25,1305.0,2625.6666666666665,3.8,19.90857895904883,125,475,43
