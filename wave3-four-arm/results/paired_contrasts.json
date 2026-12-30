@@ -1,0 +1,71 @@
+{
+  "cli-unrestricted_minus_mcp-full": {
+    "total_tokens": [
+      -7987.6,
+      [
+        -10561.15,
+        -6100.45
+      ]
+    ],
+    "wall_seconds": [
+      -8.53,
+      [
+        -13.05,
+        -5.24
+      ]
+    ],
+    "success_pp": [
+      -5.0,
+      [
+        -25.0,
+        15.0
+      ]
+    ]
+  },
+  "cli-unrestricted_minus_mcp-minimal": {
+    "total_tokens": [
+      -4545.8,
+      [
+        -6463.4,
+        -2779.1
+      ]
+    ],
+    "wall_seconds": [
+      -6.92,
+      [
+        -10.74,
+        -3.32
+      ]
+    ],
+    "success_pp": [
+      15.0,
+      [
+        -15.0,
+        45.0
+      ]
+    ]
+  },
+  "cli-unrestricted_minus_cli": {
+    "total_tokens": [
+      -1661.3,
+      [
+        -2477.7,
+        -892.65
+      ]
+    ],
+    "wall_seconds": [
+      -7.99,
+      [
+        -12.08,
+        -4.08
+      ]
+    ],
+    "success_pp": [
+      20.0,
+      [
+        0.0,
+        40.0
+      ]
+    ]
+  }
+}

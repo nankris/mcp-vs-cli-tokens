@@ -1,0 +1,22 @@
+{
+  "mcp-full": {
+    "schemas": 27,
+    "static": 2326,
+    "rendered": 3079
+  },
+  "mcp-minimal": {
+    "schemas": 7,
+    "static": 735,
+    "rendered": 1017
+  },
+  "cli": {
+    "schemas": 1,
+    "static": 125,
+    "rendered": 218
+  },
+  "cli-unrestricted": {
+    "schemas": 1,
+    "static": 105,
+    "rendered": 198
+  }
+}

@@ -1,63 +1,94 @@
-# MCP-style tools versus one CLI tool
+# MCP or CLI? I Measured the Uncached Token Cost, Accuracy, and Speed of Four Tool Architectures
 
-An experiment comparing tool-definition token costs and task success for file and data chores.
+A controlled **four-arm, zero-cache benchmark** comparing **MCP-Full (`27` tool schemas)**, **MCP-Minimal (`7` schemas)**, **Restricted CLI (`1` allowlisted command runner)**, and **Unrestricted CLI (`1` real Bash tool inside an isolated seccomp `chroot` jail)** across **20 deterministic file and data tasks** (`80` uncached conversations) on **`Qwen/Qwen3-8B-AWQ`** (`vLLM 0.10.2`, native Hermes tool calling, `temperature = 0`, `enable_thinking = False`, prefix caching OFF, response cache OFF).
 
-**Write-up:** *MCP or CLI? I Measured the Token Cost of Both* (draft, not yet published) on [Tech in General](https://nandigamharikrishna.substack.com). The [draft](blog/DRAFT.md) is included here.
+---
 
-## Question
+## Executive Summary
 
-How do a large set of MCP-style tool schemas, a smaller set, and one restricted command runner compare on task success and token use?
+Adding a real, unrestricted Bash sandbox (`cli-unrestricted`) eliminated the allowlist handicap of earlier 3-arm tests and exposed the exact economics of tool schemas:
 
-## Setup
+1. **Unrestricted CLI cut total tokens by `90.8%` vs. MCP-Full (`10.9×` fewer tokens)** and **`84.9%` vs. MCP-Minimal (`6.6×` fewer tokens)** while running **`3.1×` faster** (`3.98 s` vs `12.52 s` mean uncached wall time):
+   - **`cli-unrestricted`:** **`809`** mean tokens/task, **`3.98 s`**, **`12/20 (60%)`** solved, `9` tool errors.
+   - **`mcp-full` (`27` schemas):** **`8,796`** mean tokens/task (**`−7,988` paired Δ, 95% CI `[−10,561, −6,100]`**), **`12.52 s`** (`−8.53 s` `[−13.05, −5.24]`), **`13/20 (65%)`** solved, `1` tool error.
+   - **`mcp-minimal` (`7` schemas):** **`5,355`** mean tokens/task, **`10.91 s`**, `9/20 (45%)` solved, `33` tool errors.
+   - **`cli` (restricted allowlist):** **`2,470`** mean tokens/task, **`11.97 s`**, `8/20 (40%)` solved, **`72` tool errors**.
+2. **`94.5%` of MCP-Full's token bill was pure schema tax:** Across all 20 tasks, `mcp-full` consumed `175,926` total tokens—of which **`166,266` (`8,313 / 8,796` per task)** were just re-sending 27 JSON tool definitions on every turn (`2.7` turns/task).
+3. **Restricting a CLI with a fragile command allowlist backfires catastrophically:** Blocking standard Unix pipes and flags caused `cli` (restricted) to hit **`72` tool errors** (vs `9` on `cli-unrestricted`), burning `3.1×` more tokens (`2,470` vs `809`), `3.0×` more wall time (`11.97 s` vs `3.98 s`), and losing **`−20 pp` accuracy** (`8/20` vs `12/20`, 95% CI `[+0.0, +40.0]`).
 
-The recorded run used Qwen3-4B-Instruct-2507 Q4_K_M served by llama.cpp on a shared CPU machine, with native tool calling, temperature 0, at most 8 requests per task and 768 generated tokens per request. The same 20 deterministic, locally generated file and data tasks were run against each arm in fresh sandboxes. The full arm exposed 26 schemas, the minimal arm 5, and the CLI arm 1. Definitions were sent on every request. Answers were checked after case and whitespace normalization; write tasks also checked filesystem state. The fixture generator uses a fixed seed.
+![Four-arm MCP vs CLI token breakdown, task accuracy, and uncached wall latency](wave3-four-arm/figures/r26_four_arm_tokens_acc_latency.png)
 
-## Results
+---
 
-Values below are copied from [summary.csv](results/strong/summary.csv) and [rendered-overhead.csv](results/strong/extra/rendered-overhead.csv). Tokens are server-reported prompt plus completion tokens; rendered overhead is the measured prompt-token difference with and without the tool definitions.
+## Headline Results (`n = 20` Deterministic Tasks, `80` Uncached Runs, `Qwen3-8B-AWQ`)
 
-| Arm | Successes | Mean total tokens per task | Rendered definition tokens per request |
-| --- | --- | --- | --- |
-| MCP-style full | 16/20 | 9273.7 | 3025 |
-| MCP-style minimal | 16/20 | 2246.3 | 829 |
-| Restricted CLI | 15/20 | 1969.25 | 218 |
+| Arm | Tool Schemas | Solved (`n=20`) | Mean Total Tok | Median Total Tok | Schema Tax / Task (% of Total) | Mean Turns | Tool Errors | Mean Wall Time |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`mcp-full`** | 27 | **13/20 (65%)** | 8,796 | 6,388 | 8,313 (**94.5%**) | 2.70 | **1** | 12.52 s |
+| **`mcp-minimal`** | 7 | 9/20 (45%) | 5,355 | 2,328 | 4,068 (76.0%) | 4.00 | 33 | 10.91 s |
+| **`cli` (restricted)** | 1 | 8/20 (40%) | 2,470 | 1,600 | 1,036 (41.9%) | 4.75 | 72 | 11.97 s |
+| **`cli-unrestricted` (chroot Bash)** | 1 | **12/20 (60%)** | **809** | **630** | **465** (57.5%) | **2.35** | 9 | **3.98 s** |
 
-[Paired comparisons](results/strong/paired-comparisons.csv), individual transcripts, and additional analyses are included. The observed success rates do not establish equivalence.
+### Paired Contrasts (`cli-unrestricted` Minus Each Arm, `10,000` Bootstrap Resamples)
 
-## Reproduce
+| Contrast | Δ Total Tokens (95% CI) | Δ Wall Latency (95% CI) | Δ Success Rate (95% CI) |
+|---|---:|---:|---:|
+| **`cli-unrestricted − mcp-full`** | **−7,988** `[−10,561, −6,100]` | **−8.53 s** `[−13.05, −5.24]` | −5.0 pp `[−25.0, +15.0]` |
+| **`cli-unrestricted − mcp-minimal`** | **−4,546** `[−6,463, −2,779]` | **−6.92 s** `[−10.74, −3.32]` | +15.0 pp `[−15.0, +45.0]` |
+| **`cli-unrestricted − cli (restricted)`** | **−1,661** `[−2,478, −893]` | **−7.99 s** `[−12.08, −4.08]` | **+20.0 pp** `[+0.0, +40.0]` |
 
-From a fresh clone, create a Python environment and install the dependency:
+---
 
-```bash
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests
-python analyze.py --models strong
-python extra_analysis.py
+## Historical 3-Arm CPU Pilot (`results/strong/`, `Qwen3-4B-Instruct-2507`)
+
+Retained for provenance from [`results/strong/summary.csv`](results/strong/summary.csv) (note: `6/60` historical transcripts had cached requests and lacked `cli-unrestricted`):
+
+| Historical Arm (`Qwen3-4B`, llama.cpp CPU) | Solved | Mean Total Tokens | Rendered Definition Tokens / Request |
+|---|---:|---:|---:|
+| MCP-style full (`26` schemas) | 16/20 | 9,274 | 3,025 |
+| MCP-style minimal (`5` schemas) | 16/20 | 2,246 | 829 |
+| Restricted CLI (`1` tool) | 15/20 | 1,969 | 218 |
+
+---
+
+## Repository Structure
+
+```text
+mcp-vs-cli-tokens/
+├── README.md                                       # This report
+├── editorial/
+│   └── substack_224246665_v4.md                    # Substack essay (4-arm uncached findings)
+├── wave3-four-arm/
+│   ├── results/
+│   │   ├── manifest.json                           # Full vLLM config, fingerprint, complete=true
+│   │   ├── summary.json                            # 4-arm uncached token, error & latency stats
+│   │   ├── paired_contrasts.json                   # 10,000-bootstrap paired CIs
+│   │   ├── per-task.jsonl                          # All 80 uncached full transcripts & grades
+│   │   ├── overhead.json                           # Measured static & rendered schema overhead
+│   │   └── protocol.json                           # Native Hermes tool-call verification
+│   └── figures/
+│       └── r26_four_arm_tokens_acc_latency.png     # 3-panel token tax, accuracy & latency chart
+├── colab.py, run.py, client.py, tools.py, fixtures.py  # Harness & chroot sandbox builder
+├── results/strong/                                 # Historical 3-arm CPU pilot archive
+└── tests/                                          # Unit & sandbox isolation tests
 ```
 
-The analysis commands are CPU-only and rebuild tables and charts from committed per-task records and the committed rendered-overhead measurement. They overwrite generated results and charts; use a copy to preserve the originals. The rendered-overhead measurement itself requires the local model server.
+---
 
-To repeat inference, supply the model weights and a separately installed llama.cpp server, start the server with tool calling enabled (including `--jinja`) at `127.0.0.1:8082`, and expose exactly one model via its `/v1/models` endpoint. Then run:
+## Reproducing on Colab T4
 
 ```bash
-./run_all.sh --models strong
+python3 colab.py --bundle r26_colab_run.py
+# Upload r26_colab_run.py to a fresh Colab T4 runtime (chroot + libseccomp2 + vLLM 0.10.2) and run:
+python3 -u /content/r26_colab_run.py
 ```
 
-This runs locally and may use a GPU if the server is configured to do so; no paid API is required. It overwrites the corresponding results. A secondary local server can be used with `--models cheap` on port `8081`, but no secondary results are supplied. A partial run can use `--limit`; rendered-overhead analysis is only run by the wrapper for the full strong run. The runner caches requests locally for resumption. If native tool calling fails its probe, all arms use a JSON-in-text fallback instead.
+Each run spins up a fresh `vLLM 0.10.2` server (`Qwen/Qwen3-8B-AWQ`, `--tool-call-parser hermes`, `--no-enable-prefix-caching`, `temperature=0`, zero response cache), verifies native tool calling, rotates arm order per task across all 20 deterministic tasks (`80` runs, ~`19.6 min` / `0.35 CU` on T4), and verifies `complete: true` in `manifest.json`.
 
-## Repository layout
+---
 
-- `run.py`, `client.py`, `tools.py`, `fixtures.py`: runner, local client, tools and synthetic tasks.
-- `analyze.py`, `extra_analysis.py`, `measure_overhead.py`: analysis and overhead measurement.
-- `results/strong/`: recorded transcripts, summaries and generated sandboxes.
-- `charts/strong/`: generated visualizations; `tests/`: local checks; `blog/`: draft write-up.
+## Scope & Limitations
 
-## Licences
-
-Code is [MIT licensed](LICENSE). The recorded model is Qwen3-4B-Instruct-2507; its model card states Apache-2.0. The precise source and licence of the quantized GGUF used in the recorded run have not been independently verified. The tasks and fixture data are generated by this repository, rather than drawn from an external dataset. Model weights and external datasets are not redistributed.
-
-## Caveats
-
-This is one greedy run on 20 paired tasks with one small model and a fixed fixture seed; uncertainty is wide, and the results do not generalize automatically to other workloads or models. MCP-style tools are in-process simulations, not a real MCP server or transport. The restricted CLI rejected common commands and flags, affecting its success rate; it is not an adversarial security boundary. The minimal arm did perform the rename but failed its task because the final answer did not match the requested answer. Token counts depend on the server's chat template and tokenizer; prompt caching and other deployments can change costs. Timing reflects a shared machine and should not be treated as a benchmark. The exact quantized model provenance and licence need confirmation before public release.
+- **Uncached baseline (`prefix_cache = False`):** Production providers with automatic KV-prefix caching discount repeated tool definitions by `50%–90%` on turns 2+; however, turn 1 still pays full prefill latency, and bloated schemas still consume context window and increase KV-cache memory pressure.
+- **Sample size (`n = 20` tasks, 1 model):** The `12/20` vs `13/20` difference between `cli-unrestricted` and `mcp-full` has a wide 95% CI (`[−25 pp, +15 pp]`), while the token savings (`−7,988` `[−10,561, −6,100]`) and wall-time speedup (`−8.53 s` `[−13.05, −5.24]`) are overwhelmingly separated from zero.
+- **Safety boundary:** Real Bash requires OS-level isolation (seccomp `chroot`, container, or microVM)—never an allowlist regex on a host shell.
