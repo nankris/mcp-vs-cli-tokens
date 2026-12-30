@@ -1,4 +1,4 @@
-"""MCP-style definitions and a deliberately small, shell-free CLI interpreter."""
+"""MCP-style definitions and restricted and OS-isolated CLI runners."""
 import ast
 import contextlib
 import csv
@@ -83,7 +83,12 @@ class Sandbox:
             p = self.path(a['path']); return {'bytes': p.stat().st_size, 'is_file': p.is_file()}
         if name == 'file_exists': return self.path(a['path']).exists()
         if name == 'copy_file': return self.write(a['destination'], self.read(a['path']))
-        if name == 'move_file': return self.write_file(a['path'], action='rename', destination=a['destination'])
+        if name in ('move_file', 'delete_file'):
+            source = self.path(a['path'])
+            if not source.is_file(): raise ToolError('Expected a regular file')
+            if name == 'move_file': source.rename(self.path(a['destination']))
+            else: source.unlink()
+            return 'ok'
         if name == 'append_file': return self.write_file(a['path'], a['content'], 'append')
         if name == 'make_directory': self.path(a['path']).mkdir(parents=True, exist_ok=True); return 'ok'
         if name == 'find_files': return [str(p.relative_to(self.root)) for p in self.files(a.get('path', '.')) if p.match(a['pattern'])]
@@ -262,6 +267,7 @@ for name, desc, props, required in [
     ('file_info','Inspect a file size in bytes and whether it is a regular file.',{},[]),
     ('file_exists','Test whether a relative file or directory exists.',{},[]),
     ('copy_file','Copy UTF-8 file contents to another sandbox path.',{'destination':P},['destination']),
+    ('delete_file','Remove one regular file.',{},[]),
     ('move_file','Rename a file, preserving its contents and removing the original.',{'destination':P},['destination']),
     ('append_file','Append exact UTF-8 content to a file.',{'content':S('Text to append.')},['content']),
     ('make_directory','Create a directory and any missing parents.',{},[]),
@@ -285,8 +291,15 @@ for name, desc, props, required in [
 
 CLI = definition('run', 'Run sandbox commands: ls cat head tail wc grep sort uniq cut awk find; pipes allowed.\npython3 -c supports json/csv imports, safe open(relative_path), stdin, and rename(source,destination).\nNo shell, network, redirection or other commands; 5s timeout; output limited to 2000 chars.', {'command':S('Allowlisted command line; quote Python code and patterns with shell-style quotes.')}, ['command'])
 
+SHELL = definition('run', 'Run Bash in the task directory. Supports pipelines, redirection, grep, find, diff, awk, sed, jq, python3 -c, mv, rm and other Unix utilities. No network. 5s timeout, 2000 characters of combined output.', {'command':S('Bash command using relative task paths.')}, ['command'])
+MINIMAL = {'read_file', 'list_dir', 'search_text', 'csv_query', 'write_file', 'move_file', 'delete_file'}
+
 def definitions(arm):
-    return [CLI] if arm == 'cli' else DEFINITIONS[:5] if arm == 'mcp-minimal' else DEFINITIONS
+    if arm == 'cli': return [CLI]
+    if arm == 'cli-unrestricted': return [SHELL]
+    if arm == 'mcp-minimal': return [d for d in DEFINITIONS if d['function']['name'] in MINIMAL]
+    if arm == 'mcp-full': return DEFINITIONS
+    raise ToolError('Unknown arm')
 
 def validate(schema, args):
     if not isinstance(args, dict): raise ToolError('Arguments must be an object')
@@ -302,12 +315,18 @@ def validate(schema, args):
 def execute(sandbox, arm, name, args):
     def timeout(*_): raise TimeoutError('Tool exceeded 5 seconds')
     old = signal.signal(signal.SIGALRM, timeout)
-    signal.setitimer(signal.ITIMER_REAL, 5)
+    if arm != 'cli-unrestricted': signal.setitimer(signal.ITIMER_REAL, 5)
     try:
         mapping = {x['function']['name']:x['function']['parameters'] for x in definitions(arm)}
         if name not in mapping: raise ToolError('Unknown tool for this arm')
         validate(mapping[name], args)
-        result = sandbox.invoke(name, args)
+        if arm == 'cli-unrestricted':
+            from shell_jail import run_shell
+            status, result = run_shell(sandbox.root, args['command'], LIMIT)
+            if status:
+                return f'Exit {status}: {result}'[:LIMIT], 'command_failed'
+        else:
+            result = sandbox.invoke(name, args)
         result = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
         return result[:LIMIT], None
     except Exception as exc:

@@ -9,13 +9,13 @@ import os
 from pathlib import Path
 import random
 import statistics as st
+from run import ARMS
 os.environ['MPLCONFIGDIR'] = str(Path(__file__).resolve().parent / 'runs' / 'matplotlib-cache')
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent
-ARMS = ('mcp-full', 'mcp-minimal', 'cli')
 
 def write_csv(path, rows):
     if not rows: return

@@ -14,7 +14,7 @@ from fixtures import TASKS, generate, check
 from tools import Sandbox, definitions, execute
 
 ROOT = Path(__file__).resolve().parent
-ARMS = ('mcp-full','mcp-minimal','cli')
+ARMS = ('mcp-full','mcp-minimal','cli','cli-unrestricted')
 SYSTEM = 'Complete the file task using the available tools. All paths are relative to the sandbox. Finish with exactly FINAL: <answer>. Do not guess file contents.'
 FALLBACK = '\nTool protocol: respond with only {"tool_calls":[{"name":"tool_name","arguments":{...}}]} to call tools; otherwise FINAL: <answer>. Tool definitions:\n'
 
@@ -114,12 +114,14 @@ def main():
     p.add_argument('--models', choices=['strong','cheap'], default='strong')
     args = p.parse_args()
     if not 1 <= args.limit <= 20: p.error('--limit must be between 1 and 20')
+    from shell_jail import preflight
+    preflight()
     directory = ROOT / 'results' / args.models
     directory.mkdir(parents=True, exist_ok=True)
     client = Client(directory / 'requests.jsonl', args.models)
     client.resolve_model()
     mode = protocol(client, directory)
-    fingerprint = hashlib.sha256(b''.join((ROOT / name).read_bytes() for name in ('fixtures.py','tools.py','run.py','client.py'))).hexdigest()
+    fingerprint = hashlib.sha256(b''.join((ROOT / name).read_bytes() for name in ('fixtures.py','tools.py','run.py','client.py','shell_jail.py'))).hexdigest()
     save(directory / 'manifest.json', {'model':client.model,'limit':args.limit,'protocol':mode,'fingerprint':fingerprint,'tasks':[t[0] for t in TASKS[:args.limit]],'arms':list(ARMS)})
     failed = False
     for arm in ARMS:

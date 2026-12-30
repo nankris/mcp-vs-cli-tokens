@@ -20,12 +20,12 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 class Client:
     def __init__(self, cache, model='strong'):
         self.base, self.model = MODELS[model]
-        self.cache = Path(cache)
-        self.cache.parent.mkdir(parents=True, exist_ok=True)
+        self.cache = Path(cache) if cache is not None else None
+        if self.cache: self.cache.parent.mkdir(parents=True, exist_ok=True)
         self.entries = {}
         self.retries = 0
         self.cache_hits = 0
-        if self.cache.exists():
+        if self.cache and self.cache.exists():
             for line in self.cache.read_text().splitlines():
                 try:
                     row = json.loads(line)
@@ -46,6 +46,7 @@ class Client:
                 # Explicitly bypass proxy environment variables.
                 with urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect()).open(req, timeout=120) as response:
                     result = json.load(response)
+                if self.cache is None: return result
                 self.entries[key] = result
                 with self.cache.open('a') as f:
                     f.write('\n' + canonical({'key':key,'request':request,'response':result}) + '\n')

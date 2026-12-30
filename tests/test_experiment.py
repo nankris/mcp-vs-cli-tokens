@@ -8,6 +8,7 @@ from client import Client, canonical
 
 class ExperimentTests(unittest.TestCase):
     def setUp(self):
+        (Path(__file__).resolve().parents[1] / "runs").mkdir(exist_ok=True)
         self.temp = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]/'runs')
         self.root = Path(self.temp.name)
         generate(self.root)
@@ -56,8 +57,8 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual(self.s.invoke('json_sum',{'path':'events.json','key':'score'}),23)
         self.assertEqual(self.s.invoke('compare_files',{'path':'left.txt','other':'right.txt'}),[2])
     def test_schemas_and_truncation(self):
-        self.assertEqual(len(definitions('mcp-full')),26)
-        self.assertEqual(len(definitions('mcp-minimal')),5)
+        self.assertEqual(len(definitions('mcp-full')),27)
+        self.assertEqual(len(definitions('mcp-minimal')),7)
         self.assertEqual(len(definitions('cli')),1)
         self.s.write('large.txt','x'*3000)
         self.assertEqual(len(execute(self.s,'mcp-minimal','read_file',{'path':'large.txt'})[0]),2000)

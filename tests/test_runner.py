@@ -26,6 +26,7 @@ class FakeClient:
 
 class RunnerTests(unittest.TestCase):
     def setUp(self):
+        (Path(__file__).resolve().parents[1] / "runs").mkdir(exist_ok=True)
         self.temp=tempfile.TemporaryDirectory(dir=run.ROOT/'runs'); self.root=Path(self.temp.name)
     def tearDown(self): self.temp.cleanup()
     def test_both_protocols_usage(self):
